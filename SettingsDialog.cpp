@@ -14,6 +14,7 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     setWindowTitle("设置");
     setMinimumWidth(480);
 
+    // 打开时直接回填已保存的值，用户改哪项就只动哪项。
     m_apiKeyEdit = new QLineEdit(SettingsManager::apiKey(), this);
     m_apiKeyEdit->setEchoMode(QLineEdit::Password);   // 显示为圆点
     m_apiKeyEdit->setPlaceholderText("sk-...");
