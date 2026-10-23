@@ -50,6 +50,10 @@ ChatController::ChatController(QObject *parent)
                     // 再整体落库：用攒好的完整内容写一次，而不是逐块写。
                     DatabaseManager::insertMessage(
                         s->id, "assistant", m_pendingAiContent, ts);
+
+                    // 只有真的生成了回复才通知界面重绘：出错时界面已经追加了错误行，
+                    // 这时重绘会按历史重建，把刚显示的错误行抹掉。
+                    emit aiMessageFinished();
                 }
 
                 // 清空累积缓冲，准备下一轮对话。
@@ -57,9 +61,6 @@ ChatController::ChatController(QObject *parent)
 
                 // 0 表示当前没有在途回复。
                 m_aiStartedAt = 0;
-
-                // 通知界面重绘：把流式期间的原始 Markdown 排好版。
-                emit aiMessageFinished();
             });
 
     // 错误直接透传成自己的信号，界面显示为一行错误。
@@ -81,7 +82,7 @@ ChatController::ChatController(QObject *parent)
         emit activeSessionChanged(m_activeId);
 
         // 这里不发 sessionLoaded：本对象构造期间界面还没连接信号，发了也收不到。
-        // 首屏历史由界面初始化流程负责（当前 MainWindow 启动时只刷新列表，不会主动加载历史）。
+        // 首屏历史由 MainWindow 构造函数末尾补加载（见 mainwindow.cpp）。
     }
 }
 
@@ -129,11 +130,12 @@ QString ChatController::createSession()
 
     DatabaseManager::insertSession(s);
 
-    // 通知界面重建列表；此时 m_activeId 还是旧会话，切换到新会话在下一步。
-    emit sessionsChanged();
-
-    // 切到新会话，用户新建后立刻就能在它里面发消息。
+    // 切到新会话，用户新建后立刻就能在它里面发消息（switchSession 会清空聊天区）。
     switchSession(s.id);
+
+    // 切换完成后再通知界面重建列表：refreshSessionList 是按 m_activeId 算高亮行的，
+    // 切换前就发的话高亮会算成旧会话，表现为新建成功后左侧还停在原来那一行。
+    emit sessionsChanged();
 
     return s.id;
 }

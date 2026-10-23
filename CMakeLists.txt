@@ -19,22 +19,50 @@ qt_standard_project_setup()
 # 头文件也列进来，CMake 编译不需要它们，但 IDE 会把它们显示在项目树里，方便跳转。
 qt_add_executable(AIChat
     WIN32 MACOSX_BUNDLE
-    main.cpp
-    mainwindow.cpp
-    mainwindow.h
-    AIProvider.h
-    AIProvider.cpp
-    ChatController.h
-    ChatController.cpp
-    SettingsManager.h
-    SettingsManager.cpp
-    SettingsDialog.h
-    SettingsDialog.cpp
-    Session.h
-    DatabaseManager.h
-    DatabaseManager.cpp
+    AI_Chat_cpp/main.cpp
+    AI_Chat_cpp/mainwindow.cpp
+    AI_Chat_h/mainwindow.h
+    AI_Chat_h/AIProvider.h
+    AI_Chat_cpp/AIProvider.cpp
+    AI_Chat_h/ChatController.h
+    AI_Chat_cpp/ChatController.cpp
+    AI_Chat_h/SettingsManager.h
+    AI_Chat_cpp/SettingsManager.cpp
+    AI_Chat_h/SettingsDialog.h
+    AI_Chat_cpp/SettingsDialog.cpp
+    AI_Chat_h/Session.h
+    AI_Chat_h/AppIcon.h
+    AI_Chat_cpp/AppIcon.cpp
+    AI_Chat_h/DatabaseManager.h
+    AI_Chat_cpp/DatabaseManager.cpp
 
 )
+
+# 头文件统一放在 AI_Chat_h，源码里用 #include "xxx.h" 直接引用，
+# 所以把该目录加进搜索路径，.cpp 和 .h 才能分目录存放。
+target_include_directories(AIChat PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_h
+)
+
+# 图标目录：配置时把 AI_Chat_icon 里的图片整体嵌进 Qt 资源（路径保持 ":/AI_Chat_icon/文件名"），
+# 发行版只拷 exe 也能显示图标；运行时 AppIcon 会优先读磁盘目录，换图可以不重新编译。
+# CONFIGURE_DEPENDS：以后增删图片，构建时会自动重新执行一次 CMake 配置。
+file(GLOB APP_ICON_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.ico"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.svg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.jpg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.jpeg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.bmp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon/*.webp"
+)
+if (APP_ICON_FILES)
+    qt_add_resources(AIChat "app_icon"
+        PREFIX "/"
+        BASE "${CMAKE_CURRENT_SOURCE_DIR}/AI_Chat_icon"
+        FILES ${APP_ICON_FILES}
+    )
+endif()
 
 # 链接 find_package 找到的三个模块；PRIVATE 表示只本目标使用，不向依赖者传播。
 target_link_libraries(AIChat PRIVATE

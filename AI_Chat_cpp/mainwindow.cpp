@@ -131,6 +131,10 @@ MainWindow::MainWindow(QWidget *parent)
     // controller → 界面：会话列表变化、切换加载历史、一次对话从开始到结束的各个阶段，各接一个槽。
     connect(m_controller, &ChatController::sessionsChanged,
             this, &MainWindow::refreshSessionList);
+    // 删除当前会话时 sessionsChanged 先发、活动会话后换，只靠上面那个信号会算出 -1 高亮行；
+    // 再听 activeSessionChanged 补一次刷新，切会话/删会话后的高亮才对得上。
+    connect(m_controller, &ChatController::activeSessionChanged,
+            this, &MainWindow::refreshSessionList);
     connect(m_controller, &ChatController::sessionLoaded,
             this, &MainWindow::onSessionLoaded);
     connect(m_controller, &ChatController::userMessageAdded,
@@ -154,6 +158,13 @@ MainWindow::MainWindow(QWidget *parent)
 
     // 启动时先按已有会话刷新左栏；此时 m_updatingList 会挡住 setCurrentRow 引发的切换。
     refreshSessionList();
+
+    // 首屏历史：ChatController 构造时界面还没连信号，那次 sessionLoaded 没人接收；
+    // 这里按当前活动会话主动加载一次，否则启动后聊天区会一直是空白。
+    if (!m_controller->activeSessionId().isEmpty()) {
+        onSessionLoaded(
+            m_controller->sessionMessages(m_controller->activeSessionId()));
+    }
 
     resize(950, 650);
 }

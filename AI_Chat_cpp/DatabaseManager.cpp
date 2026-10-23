@@ -140,7 +140,8 @@ QList<Session> DatabaseManager::loadAllSessions()
         QSqlQuery mq(db);
 
         // 用占位符绑定而不是拼接字符串：消息正文里的引号不会破坏 SQL，也避免注入。
-        mq.prepare("SELECT role, content FROM messages "
+        // created_at 一并取出，界面重绘历史时要用它显示每条消息的时间。
+        mq.prepare("SELECT role, content, created_at FROM messages "
                    "WHERE session_id = ? ORDER BY id ASC");
         mq.addBindValue(s.id);
 
