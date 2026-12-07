@@ -62,10 +62,10 @@ void AIProvider::send(const QList<QJsonObject> &messages)
     //把apikey转成 UTF-8 编码的字节数组
     req.setRawHeader("Authorization", "Bearer " + m_apiKey.toUtf8());
 
-    // 清掉上一次残留的粘包数据，避免旧数据混进新请求的解析。
+    //清掉上一次残留的粘包数据，避免旧数据混进新请求的解析。
     m_buffer.clear();
 
-    // m_net拿着之前准备好的req和包裹doc.toJson()，正式向服务器发送了一个 POST 请求
+    //m_net拿着之前准备好的req和包裹doc.toJson()，正式向服务器发送了一个 POST 请求
     //服务器会先返回一个空的QNetworkReply 对象，给到m_reply，数据会不断传输到这里
     m_reply = m_net->post(req, doc.toJson());
 

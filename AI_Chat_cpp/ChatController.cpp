@@ -9,7 +9,7 @@
 #include <QUuid>
 
 //构造函数，先接好 AI 回调管线，再从数据库恢复会话
-//m_provider 以 this 为父对象，随本对象析构；转发逻辑很短，用 lambda 就地写，省去只为转发的槽函数
+//m_provider 以 this 为父对象，随本对象析构
 ChatController::ChatController(QObject *parent)
     : QObject(parent)
     //new 一个 AIProvider
